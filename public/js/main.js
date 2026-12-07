@@ -59,7 +59,7 @@ const isPersonal = node => (node.tags || []).includes('Personal') ||
   (node.collections?.edges || []).some(e => e.node.handle === PERSONAL_COLLECTION_HANDLE);
 const askUrl = title =>
   `mailto:info@duxburytradingpost.com?subject=${encodeURIComponent(`Question: ${title}`)}` +
-  `&body=${encodeURIComponent(`Hi DTP Cards,\r\n\r\nI have a question about:\r\n${title}\r\n\r\nThanks!`)}`;
+  `&body=${encodeURIComponent(`Hi Dux Trading Post,\r\n\r\nI have a question about:\r\n${title}\r\n\r\nThanks!`)}`;
 const MAX_FEATURED = 8;
 const SOLD_WINDOW_DAYS = 3;   // how long a sold card stays up with a SOLD badge
 // Most slots a hand-picked card can take. Raise it to lean on the Featured

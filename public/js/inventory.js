@@ -63,7 +63,7 @@ const SOON_COLLECTION_HANDLE = 'coming-soon-listings';
 const isSoon = node => (node.tags || []).includes('Coming Soon');
 const askUrl = title =>
   `mailto:info@duxburytradingpost.com?subject=${encodeURIComponent(`Question: ${title}`)}` +
-  `&body=${encodeURIComponent(`Hi DTP Cards,\r\n\r\nI have a question about:\r\n${title}\r\n\r\nThanks!`)}`;
+  `&body=${encodeURIComponent(`Hi Dux Trading Post,\r\n\r\nI have a question about:\r\n${title}\r\n\r\nThanks!`)}`;
 
 // Tag prefixes are for grouping in Shopify's admin, not for customers to read.
 const stripPrefix = tag => tag.replace(/^(Player|Team|Brand|League|Year):\s*/i, '');
