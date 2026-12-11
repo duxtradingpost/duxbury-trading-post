@@ -1602,9 +1602,11 @@ a { color: inherit; text-decoration: none; }
 
 /* My Collection: horizontal cards. Their slab photos are landscape, so the tile
    spans two columns with a 3:2 photo box - the same height as its 3:4 neighbours,
-   so rows stay level. `dense` back-fills the hole a wide tile can leave at a row
-   end. On a one-column phone the tile just takes the 3:2 box. (2 Nov 2026) */
-#coming-soon-grid { grid-auto-flow: row dense; }
+   so rows stay level. On a one-column phone the tile just takes the 3:2 box. (2 Nov 2026)
+   11 Dec 2026: `dense` packing REMOVED - it pulled later narrow cards ahead of wide
+   tiles and broke Craig's group + year order (all, Graded and Raw views).
+   Strict order wins over the odd row-end gap. */
+#coming-soon-grid { grid-auto-flow: row; }
 .product-card--wide .product-image { aspect-ratio: 3 / 2; }
 @media (min-width: 481px) {
   .product-card--wide { grid-column: span 2; }

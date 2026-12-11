@@ -302,8 +302,15 @@ function wireCollectionFilters(grid) {
         b.classList.toggle('chip--on', b === btn && on);
       });
       const want = on ? btn.dataset.pcFilter : null;
+      // Raw view is grouped by athlete (Craig, 11 Dec 2026): each athlete's cards
+      // sit together, athletes in the order they first appear in the collection,
+      // and the collection order is kept inside each athlete. Graded and the full
+      // view use the collection order as set in Shopify.
+      const rank = {};
+      cards().forEach(c => { const a = c.dataset.athlete || '~'; if (!(a in rank)) rank[a] = Object.keys(rank).length; });
       cards().forEach(c => {
         c.hidden = !!want && (c.dataset.graded === '1') !== (want === 'graded');
+        c.style.order = want === 'raw' ? String(rank[c.dataset.athlete || '~']) : '';
       });
     });
   });
@@ -365,6 +372,8 @@ async function loadPersonalCollection() {
       // Graded = a slab: the Graded tag, or a grader and grade in the title.
       card.dataset.graded = ((product.tags || []).includes('Graded') ||
         /\b(PSA|BGS|SGC|CGC)\s*(10|9\.5|9|8\.5|8|7|Auth)/i.test(product.title)) ? '1' : '0';
+      // Athlete for the Raw view grouping: the "Player: Name" tag (first one on duos).
+      card.dataset.athlete = ((product.tags || []).find(t => t.startsWith('Player:')) || '').slice(7).trim();
       card.innerHTML = `
         <div class="product-image-wrap${back ? ' has-back' : ''}">
           <button type="button" class="photo-btn" aria-label="View photos of ${product.title.replace(/"/g, '&quot;')}">
