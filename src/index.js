@@ -172,7 +172,9 @@ async function handleBriefing(request, env) {
   // Craig, 17 Nov 2026: "stop ALL email alerts for the time being". Every Mac job's
   // email comes through here, so this one switch silences them all while the jobs
   // keep running. Set back to false to resume.
-  if (ALERTS_PAUSED) return json({ ok: true, paused: true });
+  // Craig, 11 Dec 2026: while paused, the Color Blast / Stars in the Night / Uptown-Downtown
+  // target alerts still come through (watch-listings.py + alt-watch.py set this header).
+  if (ALERTS_PAUSED && request.headers.get('X-DTP-Priority') !== 'target') return json({ ok: true, paused: true });
 
   // Two shapes are accepted: a JSON body carrying both a text and an HTML part,
   // and a bare text/plain body. The plain form is what the script used to send
