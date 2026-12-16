@@ -16,7 +16,7 @@ data = json.load(open(os.path.join(HERE, 'isof-singles.json')))
 cards = data['cards']
 have = sum(c['owned'] for c in cards)
 e = html.escape
-out = [f'''<section class="cb-set" id="allen-singles" aria-labelledby="singles-title">
+out = [f'''<section class="cb-set cb-set--page" id="allen-singles" aria-labelledby="singles-title">
   <div class="container">
     <p class="cb-eyebrow">In Search Of</p>
     <h2 class="section-title" id="singles-title">{e(data["title"])}</h2>
