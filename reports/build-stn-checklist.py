@@ -18,10 +18,10 @@ data = json.load(open(os.path.join(HERE, 'stars-in-the-night-set.json')))
 cards = [c for s in data['sets'] for c in s['cards']]
 have = sum(c['owned'] for c in cards)
 e = html.escape
-out = [f'''<section class="cb-set" id="stars-in-the-night-set" aria-labelledby="stn-set-title">
+out = [f'''<section class="cb-set cb-set--page" id="stars-in-the-night-set" aria-labelledby="stn-set-title">
   <div class="container">
     <p class="cb-eyebrow">In Search Of</p>
-    <h2 class="section-title" id="stn-set-title">Josh Allen Stars in the Night</h2>
+    <h1 class="section-title" id="stn-set-title">Josh Allen Stars in the Night</h1>
     <p class="section-sub">Every parallel of the 2025 Topps Cosmic Chrome Stars in the Night #STN-12. Have one we still need? <a href="index.html#contact">Get in touch</a>.</p>
     <div class="cb-progress"><span class="cb-count"><b>{have}</b> of {len(cards)} in the collection</span>
       <div class="cb-bar" role="progressbar" aria-label="Stars in the Night progress" aria-valuemin="0" aria-valuemax="{len(cards)}" aria-valuenow="{have}"><i style="width:{have / len(cards) * 100:.1f}%"></i></div></div>''']
