@@ -529,6 +529,12 @@ a { color: inherit; text-decoration: none; }
   transition: background 0.15s ease, color 0.15s ease;
 }
 .product-image-wrap > a.psa-badge:hover { background: #C8102E; color: #fff; }
+/* Phones: the "save photo" button (.card-dl, 26px) owns the bottom-left corner,
+   so the badge sits just to its right instead of covering it (Craig, 19 Dec). */
+@media (hover: none) {
+  .product-image-wrap > a.psa-badge { left: 40px; bottom: 10px; }
+  .product-image-wrap.is-zoomed > a.psa-badge { opacity: 0; }
+}
 
 .card-send {
   cursor: pointer;
