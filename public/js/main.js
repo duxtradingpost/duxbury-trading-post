@@ -108,6 +108,20 @@ function shuffled(list, rand) {
   return out;
 }
 
+// PSA cert link (Craig, 19 Dec 2026): every PSA slab gets a "PSA Cert" button to
+// its page on psacard.com. The cert number lives in a "PSA Cert: 12345678" tag in
+// Shopify; titles written as "... PSA 10 (cert 12345678)" also work as a fallback.
+function psaCertUrl(tags, title) {
+  const tag = (tags || []).find(t => /^PSA Cert:\s*\d+$/i.test(t));
+  const cert = tag ? tag.replace(/\D/g, '')
+    : (/\bPSA\b/i.test(title || '') && ((title || '').match(/\(cert\s*#?\s*(\d{7,10})\)/i) || [])[1]);
+  return cert ? `https://www.psacard.com/cert/${cert}/psa` : '';
+}
+function psaCertButton(tags, title) {
+  const url = psaCertUrl(tags, title);
+  return url ? `<a href="${url}" target="_blank" rel="noopener" class="btn btn-outline btn-small psa-cert-link" aria-label="View this card's PSA cert">PSA Cert</a>` : '';
+}
+
 async function loadFeaturedItems() {
   const grid = document.getElementById('product-grid');
   const status = document.getElementById('shop-status');
@@ -254,6 +268,7 @@ async function loadFeaturedItems() {
             : personal
               ? `<a href="${askUrl(product.title)}" class="btn btn-primary btn-small">Ask About This Card</a>`
               : `<a href="${buy}" target="_blank" rel="noopener" class="btn btn-primary btn-small">Buy Now</a>`}
+          ${psaCertButton(product.tags, product.title)}
           <button type="button" class="btn btn-outline btn-small card-send" data-share-url="https://duxtradingpost.com/inventory?card=${encodeURIComponent(product.handle)}" data-share-title="${product.title.replace(/"/g, '&quot;')}" aria-label="Share this listing">Share</button>
         </div>
       `;
@@ -389,6 +404,7 @@ async function loadPersonalCollection() {
         ${atPsa ? '<p class="pc-note">Out for grading at PSA</p>' : ''}
         <div class="product-actions">
           <a href="${askUrl(product.title)}" class="btn btn-primary btn-small">Ask About This Card</a>
+          ${psaCertButton(product.tags, product.title)}
           <button type="button" class="btn btn-outline btn-small card-send" data-share-url="${collectionShareUrl(product.handle)}" data-share-title="${product.title.replace(/"/g, '&quot;')}" aria-label="Share this card">Share</button>
         </div>
       `;

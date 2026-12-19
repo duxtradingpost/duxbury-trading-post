@@ -345,6 +345,20 @@ let shown = 0;      // how much of it is on screen
 
 const IDX = new Map();   // card object -> stable index for the rendered buttons
 
+// PSA cert link (Craig, 19 Dec 2026): every PSA slab gets a "PSA Cert" button to
+// its page on psacard.com. The cert number lives in a "PSA Cert: 12345678" tag in
+// Shopify; titles written as "... PSA 10 (cert 12345678)" also work as a fallback.
+function psaCertUrl(tags, title) {
+  const tag = (tags || []).find(t => /^PSA Cert:\s*\d+$/i.test(t));
+  const cert = tag ? tag.replace(/\D/g, '')
+    : (/\bPSA\b/i.test(title || '') && ((title || '').match(/\(cert\s*#?\s*(\d{7,10})\)/i) || [])[1]);
+  return cert ? `https://www.psacard.com/cert/${cert}/psa` : '';
+}
+function psaCertButton(tags, title) {
+  const url = psaCertUrl(tags, title);
+  return url ? `<a href="${url}" target="_blank" rel="noopener" class="btn btn-outline btn-small psa-cert-link" aria-label="View this card's PSA cert">PSA Cert</a>` : '';
+}
+
 function cardHtml(c) {
   return `
     <div class="product-card">
@@ -371,6 +385,7 @@ function cardHtml(c) {
         ${c.personal
           ? `<a href="${c.buy}" class="btn btn-primary btn-small">Ask About This Card</a>`
           : `<a href="${c.buy}" target="_blank" rel="noopener" class="btn btn-primary btn-small">Buy Now</a>`}
+        ${psaCertButton(c.tags, c.title)}
         <button type="button" class="btn btn-outline btn-small card-send"
                 data-share-url="${c.url}" data-share-title="${escapeAttr(c.title)}"
                 aria-label="Share this listing">Share</button>
