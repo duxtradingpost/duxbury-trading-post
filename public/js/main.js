@@ -108,8 +108,8 @@ function shuffled(list, rand) {
   return out;
 }
 
-// PSA cert link (Craig, 19 Dec 2026): every PSA slab gets a "PSA Cert" button to
-// its page on psacard.com. The cert number lives in a "PSA Cert: 12345678" tag in
+// PSA cert link (Craig, 19 Dec 2026): every PSA slab gets a small "PSA \u2713" badge on
+// its photo linking to its page on psacard.com. The cert number lives in a "PSA Cert: 12345678" tag in
 // Shopify; titles written as "... PSA 10 (cert 12345678)" also work as a fallback.
 function psaCertUrl(tags, title) {
   const tag = (tags || []).find(t => /^PSA Cert:\s*\d+$/i.test(t));
@@ -117,10 +117,13 @@ function psaCertUrl(tags, title) {
     : (/\bPSA\b/i.test(title || '') && ((title || '').match(/\(cert\s*#?\s*(\d{7,10})\)/i) || [])[1]);
   return cert ? `https://www.psacard.com/cert/${cert}/psa` : '';
 }
-function psaCertButton(tags, title) {
+function psaBadge(tags, title) {
   const url = psaCertUrl(tags, title);
-  return url ? `<a href="${url}" target="_blank" rel="noopener" class="btn btn-outline btn-small psa-cert-link" aria-label="View this card's PSA cert">PSA Cert</a>` : '';
+  return url ? `<a href="${url}" target="_blank" rel="noopener" class="psa-badge" title="Verify this slab on psacard.com" aria-label="View this card's PSA cert on psacard.com">PSA <span aria-hidden="true">&#10003;</span></a>` : '';
 }
+
+// A tap on the PSA badge opens the cert; it must not also turn or zoom the card.
+document.addEventListener('click', e => { if (e.target.closest('.psa-badge')) e.stopPropagation(); }, true);
 
 async function loadFeaturedItems() {
   const grid = document.getElementById('product-grid');
@@ -251,6 +254,7 @@ async function loadFeaturedItems() {
       card.innerHTML = `
         <div class="product-image-wrap${back ? ' has-back' : ''}">
           ${personal ? flip : `<a href="${url}" target="_blank" rel="noopener">${flip}</a>`}
+          ${psaBadge(product.tags, product.title)}
           ${sold ? '<span class="sold-badge">Sold</span>' : ''}
         </div>
         <h3><button type="button" class="copy-title" data-title="${product.title.replace(/"/g, '&quot;')}"
@@ -268,8 +272,7 @@ async function loadFeaturedItems() {
             : personal
               ? `<a href="${askUrl(product.title)}" class="btn btn-primary btn-small">Ask About This Card</a>`
               : `<a href="${buy}" target="_blank" rel="noopener" class="btn btn-primary btn-small">Buy Now</a>`}
-          ${psaCertButton(product.tags, product.title)}
-          <button type="button" class="btn btn-outline btn-small card-send" data-share-url="https://duxtradingpost.com/inventory?card=${encodeURIComponent(product.handle)}" data-share-title="${product.title.replace(/"/g, '&quot;')}" aria-label="Share this listing">Share</button>
+          <button type="button" class="btn btn-outline btn-small card-send" data-share-url="https://duxtradingpost.com/inventory?card=${encodeURIComponent(product.handle)}" data-share-title="${product.title.replace(/"/g, '&quot;')}" aria-label="Share this listing" title="Share"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/></svg></button>
         </div>
       `;
       grid.appendChild(card);
@@ -397,6 +400,7 @@ async function loadPersonalCollection() {
               ${back ? `<img src="${back}" alt="" class="card-face card-face--back" loading="lazy" aria-hidden="true">` : ''}
             </span>
           </button>
+          ${psaBadge(product.tags, product.title)}
         </div>
         <h3><button type="button" class="copy-title" data-title="${product.title.replace(/"/g, '&quot;')}"
           title="Click to copy this title">${product.title}</button></h3>
@@ -404,8 +408,7 @@ async function loadPersonalCollection() {
         ${atPsa ? '<p class="pc-note">Out for grading at PSA</p>' : ''}
         <div class="product-actions">
           <a href="${askUrl(product.title)}" class="btn btn-primary btn-small">Ask About This Card</a>
-          ${psaCertButton(product.tags, product.title)}
-          <button type="button" class="btn btn-outline btn-small card-send" data-share-url="${collectionShareUrl(product.handle)}" data-share-title="${product.title.replace(/"/g, '&quot;')}" aria-label="Share this card">Share</button>
+          <button type="button" class="btn btn-outline btn-small card-send" data-share-url="${collectionShareUrl(product.handle)}" data-share-title="${product.title.replace(/"/g, '&quot;')}" aria-label="Share this card" title="Share"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/></svg></button>
         </div>
       `;
       grid.appendChild(card);
@@ -531,9 +534,9 @@ async function shareListing(url, title, btn) {
 
   try {
     await navigator.clipboard.writeText(url);
-    const original = btn.textContent;
-    btn.textContent = 'Link copied!';
-    setTimeout(() => { btn.textContent = original; }, 2000);
+    const original = btn.innerHTML;
+    btn.classList.add('is-copied'); btn.textContent = 'Link copied!';
+    setTimeout(() => { btn.innerHTML = original; btn.classList.remove('is-copied'); }, 2000);
   } catch (err) {
     console.error('Copy to clipboard failed:', err);
   }

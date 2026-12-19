@@ -478,38 +478,57 @@ a { color: inherit; text-decoration: none; }
   flex-wrap: wrap;
 }
 
-/* Card buttons (Craig, 19 Dec 2026): one compact main button (Ask About This
-   Card / Buy Now / Sold) across the card, with PSA Cert (left) and Share (right)
-   as small text links underneath - the marketplace pattern (one clear call to
-   action, quiet secondary actions) instead of three heavy boxes. */
-.product-actions { gap: 6px 12px; }
+/* Card buttons (Craig, 19 Dec 2026): one row - the main button (Ask About This
+   Card / Buy Now / Sold) fills it, Share is a small square icon on the right.
+   The PSA cert link is a badge on the photo (.psa-badge), not a button. */
+.product-actions { flex-wrap: nowrap; gap: 8px; align-items: stretch; }
 .product-actions > .btn-primary,
 .product-actions > .btn-sold {
-  flex: 1 1 100%;
-  padding: 7px 10px;
-  font-size: 0.72rem;
-  border-width: 1px;
-}
-.product-actions > .psa-cert-link,
-.product-actions > .card-send {
+  flex: 1 1 auto;
   min-width: 0;
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font-size: 0.7rem;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 3px;
+  padding: 9px 10px;
+  font-size: 0.74rem;
 }
-.product-actions > .psa-cert-link:hover,
-.product-actions > .card-send:hover {
-  background: none;
-  color: var(--accent);
-  text-decoration-color: currentColor;
+.product-actions > .card-send {
+  flex: 0 0 auto;
+  min-width: 0;
+  width: 38px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
-.product-actions > .psa-cert-link::after { content: ' \2197'; }
-.product-actions:has(.psa-cert-link) { justify-content: space-between; }
+.product-actions > .card-send.is-copied {
+  width: auto;
+  padding: 0 10px;
+  font-size: 0.68rem;
+}
+
+/* "PSA \2713" badge on a graded card's photo -> its cert on psacard.com. */
+.product-image-wrap > a.psa-badge {
+  position: absolute;
+  bottom: 8px;   /* bottom: the top of a slab photo is the PSA label */
+  left: 8px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: #C8102E;
+  border: 1.5px solid #C8102E;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transform: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.product-image-wrap > a.psa-badge:hover { background: #C8102E; color: #fff; }
 
 .card-send {
   cursor: pointer;
