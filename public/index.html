@@ -84,11 +84,17 @@ src="https://www.facebook.com/tr?id=1103188462148115&ev=PageView&noscript=1"/></
 </head>
 <body>
 
-<!-- Shipping delay notice. The markup is removed when not in use: js/banner.js
-     hides it for visitors, but a first-pass crawler still reads the text, and a
-     three-week-old "shipping paused" line is not what should appear in a search
-     snippet. To use it again, restore this block (git history has it), set
-     AWAY_UNTIL to a future date in js/banner.js, and update the copy. -->
+<!-- Shipping delay notice. Self-expiring: see AWAY_UNTIL in js/banner.js. Once it
+     is over, take the markup out (a crawler still reads hidden text). To use it
+     again, set AWAY_UNTIL to a future date and update the copy. -->
+<div class="away-bar" id="away-bar" hidden>
+  <div class="container away-inner">
+    <p class="away-text">
+      <strong>Out of office until Monday, January 4.</strong>
+      You can still order while we&rsquo;re away. Orders will ship when we&rsquo;re back.
+    </p>
+  </div>
+</div>
 
 <!-- Header -->
 <header class="site-header">
@@ -271,7 +277,7 @@ src="https://www.facebook.com/tr?id=1103188462148115&ev=PageView&noscript=1"/></
 </footer>
 
 <script src="js/main.js?v=20261219c"></script>
-<script src="js/banner.js?v=20260921e"></script>
+<script src="js/banner.js?v=20261224a"></script>
 <script src="js/hold-zoom.js?v=20261001b"></script>
 <script src="js/card-download.js?v=20261116b"></script>
 <script src="js/find-form.js?v=20260921e"></script>
