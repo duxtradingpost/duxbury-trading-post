@@ -320,15 +320,15 @@ function wireCollectionFilters(grid) {
         b.classList.toggle('chip--on', b === btn && on);
       });
       const want = on ? btn.dataset.pcFilter : null;
-      // Raw view is grouped by athlete (Craig, 11 Dec 2026): each athlete's cards
-      // sit together, athletes in the order they first appear in the collection,
-      // and the collection order is kept inside each athlete. Graded and the full
-      // view use the collection order as set in Shopify.
+      // Raw view order (Craig, 29 Dec 2026): Josh Allen, other Bills, Celtics,
+      // Red Sox, then everyone else. Inside each of those an athlete's cards sit
+      // together, in collection order. Graded and the full view use the
+      // collection order as set in Shopify.
       const rank = {};
       cards().forEach(c => { const a = c.dataset.athlete || '~'; if (!(a in rank)) rank[a] = Object.keys(rank).length; });
       cards().forEach(c => {
         c.hidden = !!want && (c.dataset.graded === '1') !== (want === 'graded');
-        c.style.order = want === 'raw' ? String(rank[c.dataset.athlete || '~']) : '';
+        c.style.order = want === 'raw' ? String(Number(c.dataset.rawGroup) * 1000 + rank[c.dataset.athlete || '~']) : '';
       });
     });
   });
@@ -392,6 +392,10 @@ async function loadPersonalCollection() {
         /\b(PSA|BGS|SGC|CGC)\s*(10|9\.5|9|8\.5|8|7|Auth)/i.test(product.title)) ? '1' : '0';
       // Athlete for the Raw view grouping: the "Player: Name" tag (first one on duos).
       card.dataset.athlete = ((product.tags || []).find(t => t.startsWith('Player:')) || '').slice(7).trim();
+      // Raw view group: 0 Josh Allen, 1 other Bills, 2 Celtics, 3 Red Sox, 4 the rest.
+      const teams = (product.tags || []).filter(t => t.startsWith('Team:')).join(' ');
+      const team = [/\bBills\b/, /\bCeltics\b/, /\bRed Sox\b/].findIndex(re => re.test(teams));
+      card.dataset.rawGroup = card.dataset.athlete === 'Josh Allen' ? 0 : team < 0 ? 4 : team + 1;
       card.innerHTML = `
         <div class="product-image-wrap${back ? ' has-back' : ''}">
           <button type="button" class="photo-btn" aria-label="View photos of ${product.title.replace(/"/g, '&quot;')}">
