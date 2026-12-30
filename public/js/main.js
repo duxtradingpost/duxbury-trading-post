@@ -302,54 +302,36 @@ loadFeaturedItems();
 // empty collection looks like nothing rather than like something broken.
 // PERSONAL_COLLECTION_HANDLE is declared near the top, beside the other handles.
 
-// Buttons above the My Collection grid (collection.html only): an athlete row and
-// Graded / Raw. Each is a toggle, one per group, and the two groups combine (Josh
-// Allen + Raw). Counts follow the other group's pick. An athlete with no cards in
-// the collection has no button until one is added (Craig, 30 Dec 2026).
+// Graded / Raw buttons above the My Collection grid (collection.html only). Each
+// is a toggle: tap Graded to see only slabs, tap it again (or tap Raw) to switch.
 function wireCollectionFilters(grid) {
   const bar = document.getElementById('pc-filters');
   if (!bar || bar.dataset.wired) return;
   bar.dataset.wired = '1';
-  const players = document.getElementById('pc-players');
-  const cards = [...grid.querySelectorAll('.product-card')];
-  const chips = [...document.querySelectorAll('[data-pc-filter], [data-pc-player]')];
-  const pick = { grade: null, player: null };
-  const isPlayer = (c, name) => !name || c.dataset.athletes.split('|').includes(name);
-  const isGrade = (c, g) => !g || (c.dataset.graded === '1') === (g === 'graded');
-  chips.forEach(b => { b.dataset.label = b.textContent.trim(); });
-
-  // Raw view order (Craig, 29 Dec 2026): Josh Allen, other Bills, Celtics,
-  // Red Sox, then everyone else. Inside each of those an athlete's cards sit
-  // together, in collection order. Graded and the full view use the
-  // collection order as set in Shopify.
-  const rank = {};
-  cards.forEach(c => { const a = c.dataset.athlete || '~'; if (!(a in rank)) rank[a] = Object.keys(rank).length; });
-
-  const apply = () => {
-    cards.forEach(c => {
-      c.hidden = !(isPlayer(c, pick.player) && isGrade(c, pick.grade));
-      c.style.order = pick.grade === 'raw' ? String(Number(c.dataset.rawGroup) * 1000 + rank[c.dataset.athlete || '~']) : '';
+  const cards = () => [...grid.querySelectorAll('.product-card')];
+  const counts = { graded: cards().filter(c => c.dataset.graded === '1').length };
+  counts.raw = cards().length - counts.graded;
+  bar.querySelectorAll('[data-pc-filter]').forEach(btn => {
+    btn.textContent = `${btn.textContent} (${counts[btn.dataset.pcFilter]})`;
+    btn.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      bar.querySelectorAll('[data-pc-filter]').forEach(b => {
+        b.setAttribute('aria-pressed', String(b === btn && on));
+        b.classList.toggle('chip--on', b === btn && on);
+      });
+      const want = on ? btn.dataset.pcFilter : null;
+      // Raw view order (Craig, 29 Dec 2026): Josh Allen, other Bills, Celtics,
+      // Red Sox, then everyone else. Inside each of those an athlete's cards sit
+      // together, in collection order. Graded and the full view use the
+      // collection order as set in Shopify.
+      const rank = {};
+      cards().forEach(c => { const a = c.dataset.athlete || '~'; if (!(a in rank)) rank[a] = Object.keys(rank).length; });
+      cards().forEach(c => {
+        c.hidden = !!want && (c.dataset.graded === '1') !== (want === 'graded');
+        c.style.order = want === 'raw' ? String(Number(c.dataset.rawGroup) * 1000 + rank[c.dataset.athlete || '~']) : '';
+      });
     });
-    chips.forEach(b => {
-      const name = b.dataset.pcPlayer, g = b.dataset.pcFilter;
-      const on = name ? pick.player === name : pick.grade === g;
-      const n = cards.filter(c => name ? isPlayer(c, name) && isGrade(c, pick.grade)
-                                       : isGrade(c, g) && isPlayer(c, pick.player)).length;
-      b.textContent = `${b.dataset.label} (${n})`;
-      b.setAttribute('aria-pressed', String(on));
-      b.classList.toggle('chip--on', on);
-      b.disabled = n === 0 && !on;
-      if (name) b.hidden = !cards.some(c => isPlayer(c, name));
-    });
-  };
-  chips.forEach(b => b.addEventListener('click', () => {
-    const key = b.dataset.pcPlayer ? 'player' : 'grade';
-    const val = b.dataset.pcPlayer || b.dataset.pcFilter;
-    pick[key] = pick[key] === val ? null : val;
-    apply();
-  }));
-  apply();
-  if (players) players.hidden = false;
+  });
 }
 
 async function loadPersonalCollection() {
@@ -410,8 +392,6 @@ async function loadPersonalCollection() {
         /\b(PSA|BGS|SGC|CGC)\s*(10|9\.5|9|8\.5|8|7|Auth)/i.test(product.title)) ? '1' : '0';
       // Athlete for the Raw view grouping: the "Player: Name" tag (first one on duos).
       card.dataset.athlete = ((product.tags || []).find(t => t.startsWith('Player:')) || '').slice(7).trim();
-      // Every athlete on the card, for the athlete buttons (a duo counts for both).
-      card.dataset.athletes = (product.tags || []).filter(t => t.startsWith('Player:')).map(t => t.slice(7).trim()).join('|');
       // Raw view group: 0 Josh Allen, 1 other Bills, 2 Celtics, 3 Red Sox, 4 the rest.
       const teams = (product.tags || []).filter(t => t.startsWith('Team:')).join(' ');
       const team = [/\bBills\b/, /\bCeltics\b/, /\bRed Sox\b/].findIndex(re => re.test(teams));

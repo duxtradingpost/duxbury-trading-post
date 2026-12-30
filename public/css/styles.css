@@ -816,8 +816,6 @@ a { color: inherit; text-decoration: none; }
   transition: all 0.15s ease;
 }
 .chip:hover { border-color: var(--accent); }
-.chip[hidden], .quick-filters[hidden] { display: none; }
-.chip:disabled { opacity: 0.45; cursor: default; }
 .chip--on { background: var(--forest); color: var(--on-dark); border-color: var(--accent); }
 
 .inv-count {
